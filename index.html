@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Mannequin v2 - Creative Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+        }
+        .pattern-option, .texture-option, .garment-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .pattern-option.selected, .texture-option.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px #c084fc; /* purple-400 */
+        }
+        .garment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .dress-part, .mannequin-part, #garment-components {
+            transition: opacity 0.5s ease-in-out, d 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .pattern-grid::-webkit-scrollbar { width: 8px; }
+        .pattern-grid::-webkit-scrollbar-track { background: #f1f5f9; }
+        .pattern-grid::-webkit-scrollbar-thumb { background: #d8b4fe; border-radius: 10px; }
+        .pattern-grid::-webkit-scrollbar-thumb:hover { background: #c084fc; }
+        .modal { display: none; }
+        .modal.active { display: flex; }
+        #designer-view { display: none; } /* Hidden by default */
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+    <!-- Garment Selection View -->
+    <div id="selection-view" class="container mx-auto p-4 md:p-8 text-center min-h-screen flex flex-col justify-center">
+        <h1 class="text-4xl md:text-6xl font-bold text-purple-600">Design Studio</h1>
+        <p class="text-slate-500 mt-4 mb-12 text-lg">What would you like to create today?</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
+            <!-- Dress Card -->
+            <div class="garment-card bg-white rounded-2xl shadow-lg p-8" data-garment="dress">
+                <svg class="w-24 h-24 mx-auto text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.636 5.636a9 9 0 0112.728 0M12 18.364l-1.464-1.464a5 5 0 01-7.072-7.072L12 3.636l8.536 8.536a5 5 0 01-7.072 7.072L12 18.364z"></path></svg>
+                <h2 class="text-2xl font-bold mt-4">Dress</h2>
+                <p class="text-slate-500 text-sm mt-2">Design a complete outfit from neckline to hem.</p>
+            </div>
+             <!-- Frock Card -->
+            <div class="garment-card bg-white rounded-2xl shadow-lg p-8" data-garment="frock">
+                <svg class="w-24 h-24 mx-auto text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H9v-2a3 3 0 013-3h0a3 3 0 013 3v2zm0 0h-2.5a2 2 0 00-2-2h-1a2 2 0 00-2 2H9m6 0v-2a3 3 0 00-3-3h0a3 3 0 00-3 3v2m6 0h2.5a2 2 0 012-2h1a2 2 0 012 2H15m-6 0v-2a3 3 0 00-3-3H9a3 3 0 00-3 3v2m0 0H6.5a2 2 0 01-2-2h-1a2 2 0 01-2 2H3"></path></svg>
+                <h2 class="text-2xl font-bold mt-4">Frock</h2>
+                <p class="text-slate-500 text-sm mt-2">A classic choice, design your perfect frock.</p>
+            </div>
+            <!-- Skirt Card -->
+            <div class="garment-card bg-white rounded-2xl shadow-lg p-8" data-garment="skirt">
+                <svg class="w-24 h-24 mx-auto text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                <h2 class="text-2xl font-bold mt-4">Skirt</h2>
+                <p class="text-slate-500 text-sm mt-2">Create a stylish standalone skirt.</p>
+            </div>
+            <!-- Trousers Card -->
+            <div class="garment-card bg-white rounded-2xl shadow-lg p-8" data-garment="trousers">
+                <svg class="w-24 h-24 mx-auto text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                <h2 class="text-2xl font-bold mt-4">Trousers</h2>
+                <p class="text-slate-500 text-sm mt-2">Craft the perfect pair of pants, from casual to chic.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Designer View -->
+    <div id="designer-view" class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 id="designer-title" class="text-4xl md:text-5xl font-bold text-purple-600">Dress Designer</h1>
+            <p class="text-slate-500 mt-2 text-lg">Mix, Match, and Create Your Perfect Piece</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Panel: Canvas/Mannequin -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6 flex items-center justify-center relative aspect-[4/5] overflow-hidden">
+                <button id="back-to-selection" class="absolute top-4 left-4 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 px-4 rounded-lg transition-colors z-10">&larr; Back</button>
+                <div class="relative w-full h-full max-w-md max-h-[70vh]">
+                    <!-- Mannequin Base -->
+                    <svg viewBox="0 0 200 400" class="absolute inset-0 w-full h-full" id="mannequin-base">
+                        <g id="mannequin-head" class="mannequin-part" fill="#e2e8f0"><path d="M100 0 C90 10, 85 20, 85 30 S85 50, 90 55 L110 55 C115 50, 115 40, 115 30 S110 10, 100 0 Z"></path></g>
+                        <g id="mannequin-torso" class="mannequin-part" fill="#e2e8f0"><path d="M90 55 C80 60, 70 75, 70 90 L70 175 L130 175 L130 90 C130 75, 120 60, 110 55 Z"></path></g>
+                        <g id="mannequin-legs" class="mannequin-part" fill="#e2e8f0"><path d="M70 175 L80 175 L80 380 L60 400 L70 175 Z M130 175 L120 175 L120 380 L140 400 L130 175 Z"></path></g>
+                    </svg>
+
+                    <!-- Garment Parts -->
+                    <svg viewBox="0 0 200 400" class="absolute inset-0 w-full h-full" id="dress-canvas">
+                        <defs id="texture-defs"></defs>
+                        <g id="garment-components" fill="#fb7185">
+                            <path id="garment-skirt" class="dress-part" d=""></path>
+                            <path id="garment-bodice" class="dress-part" d=""></path>
+                            <path id="garment-sleeves" class="dress-part" d=""></path>
+                            <path id="garment-neckline" class="dress-part" d=""></path>
+                            <path id="garment-waistband" class="dress-part" d=""></path>
+                            <path id="garment-legs" class="dress-part" d=""></path>
+                        </g>
+                    </svg>
+                </div>
+                <div class="absolute bottom-4 right-4 bg-white/70 backdrop-blur-sm p-3 rounded-xl shadow-md flex gap-3 z-10">
+                    <span class="font-medium text-sm self-center">Color:</span>
+                    <input type="color" id="dressColorPicker" value="#fb7185" class="w-8 h-8 rounded-full cursor-pointer border-2 border-slate-200">
+                </div>
+            </div>
+
+            <!-- Right Panel: Palette/Options -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="border-b border-slate-200 mb-4">
+                    <nav id="options-tabs" class="-mb-px flex space-x-6 overflow-x-auto" aria-label="Tabs"></nav>
+                </div>
+                <div id="options-content" class="h-[calc(100vh-22rem)] lg:h-auto lg:max-h-[65vh] overflow-y-auto pattern-grid"></div>
+                <div class="mt-6 pt-6 border-t border-slate-200 flex flex-col sm:flex-row gap-3">
+                    <button id="reset-button" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-4 rounded-lg transition-colors">Reset</button>
+                    <button id="finalize-button" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-4 rounded-lg transition-colors">Finalize Design</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Finalize Modal -->
+    <div id="finalize-modal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center p-4 z-20">
+        <div class="bg-white rounded-2xl shadow-xl p-8 max-w-sm w-full text-center transform transition-all scale-95 opacity-0">
+             <h2 class="text-2xl font-bold text-purple-600 mb-4">Design Complete!</h2>
+             <p class="text-slate-600 mb-6">Your unique design is ready. This would be sent to the dressmaker!</p>
+             <div id="final-design-preview" class="bg-slate-100 rounded-lg p-4 mb-6 flex justify-center items-center h-48"></div>
+             <button id="close-modal-button" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-4 rounded-lg">Awesome!</button>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- DATA ---
+        const garmentData = {
+            dress: {
+                name: 'Dress',
+                parts: ['necklines', 'bodices', 'sleeves', 'skirts'],
+                defaultSelection: { neckline: 'Round', bodice: 'Classic', sleeves: 'Cap', skirt: 'A-Line' },
+                visibleMannequin: ['head', 'torso', 'legs'],
+                patterns: {
+                    necklines: { 'Round': 'M90 80 Q 100 90 110 80', 'V-Neck': 'M90 80 L 100 100 L 110 80', 'Square': 'M90 80 L 90 95 L 110 95 L 110 80', 'Sweetheart': 'M90 80 C 95 95, 100 85, 100 85 C 100 85, 105 95, 110 80' },
+                    bodices: { 'Classic': 'M80 80 C 80 110, 120 110, 120 80 L120 175 L80 175 Z', 'Corset': 'M85 80 C 80 120, 120 120, 115 80 L120 175 L80 175 Z', 'Empire': 'M80 80 L120 80 L120 120 L80 120 Z', 'Peplum': 'M80 80 L120 80 L120 175 C 100 185, 100 185, 80 175 Z' },
+                    sleeves: { 'Sleeveless': 'M 0 0', 'Cap': 'M80 85 Q 70 80 70 95 L 80 90 Z M120 85 Q 130 80 130 95 L 120 90 Z', 'Puffy': 'M80 85 C 60 75, 60 115, 80 110 Z M120 85 C 140 75, 140 115, 120 110 Z', 'Long': 'M80 85 L 60 160 L 75 165 L 85 110 Z M120 85 L 140 160 L 125 165 L 115 110 Z' },
+                    skirts: { 'A-Line': 'M80 175 L40 380 L160 380 L120 175 Z', 'Pencil': 'M80 175 L80 340 L120 340 L120 175 Z', 'Mermaid': 'M80 175 L80 280 C 60 350, 140 350, 120 280 L120 175 Z', 'Full Ball': 'M80 175 C 20 220, 20 380, 40 380 L160 380 C 180 380, 180 220, 120 175 Z' },
+                }
+            },
+            frock: { // Frock is a synonym for Dress
+                name: 'Frock',
+                parts: ['necklines', 'bodices', 'sleeves', 'skirts'],
+                defaultSelection: { neckline: 'Round', bodice: 'Classic', sleeves: 'Cap', skirt: 'A-Line' },
+                visibleMannequin: ['head', 'torso', 'legs'],
+                patterns: {
+                    necklines: { 'Round': 'M90 80 Q 100 90 110 80', 'V-Neck': 'M90 80 L 100 100 L 110 80', 'Square': 'M90 80 L 90 95 L 110 95 L 110 80', 'Sweetheart': 'M90 80 C 95 95, 100 85, 100 85 C 100 85, 105 95, 110 80' },
+                    bodices: { 'Classic': 'M80 80 C 80 110, 120 110, 120 80 L120 175 L80 175 Z', 'Corset': 'M85 80 C 80 120, 120 120, 115 80 L120 175 L80 175 Z', 'Empire': 'M80 80 L120 80 L120 120 L80 120 Z', 'Peplum': 'M80 80 L120 80 L120 175 C 100 185, 100 185, 80 175 Z' },
+                    sleeves: { 'Sleeveless': 'M 0 0', 'Cap': 'M80 85 Q 70 80 70 95 L 80 90 Z M120 85 Q 130 80 130 95 L 120 90 Z', 'Puffy': 'M80 85 C 60 75, 60 115, 80 110 Z M120 85 C 140 75, 140 115, 120 110 Z', 'Long': 'M80 85 L 60 160 L 75 165 L 85 110 Z M120 85 L 140 160 L 125 165 L 115 110 Z' },
+                    skirts: { 'A-Line': 'M80 175 L40 380 L160 380 L120 175 Z', 'Pencil': 'M80 175 L80 340 L120 340 L120 175 Z', 'Mermaid': 'M80 175 L80 280 C 60 350, 140 350, 120 280 L120 175 Z', 'Full Ball': 'M80 175 C 20 220, 20 380, 40 380 L160 380 C 180 380, 180 220, 120 175 Z' },
+                }
+            },
+            skirt: {
+                name: 'Skirt',
+                parts: ['waistbands', 'skirts'],
+                defaultSelection: { waistband: 'Simple', skirt: 'A-Line' },
+                visibleMannequin: ['legs'],
+                patterns: {
+                    waistbands: { 'Simple': 'M80 170 L120 170 L120 180 L80 180 Z', 'High-Waist': 'M80 150 L120 150 L120 180 L80 180 Z', 'V-Shape': 'M80 180 L100 165 L120 180 L120 190 L80 190 Z' },
+                    skirts: { 'A-Line': 'M80 180 L40 380 L160 380 L120 180 Z', 'Pencil': 'M80 180 L80 340 L120 340 L120 180 Z', 'Tiered': 'M80 180 L120 180 L130 250 L70 250 Z M70 250 L130 250 L150 380 L50 380 Z', 'Mini': 'M80 180 L60 260 L140 260 L120 180 Z' }
+                }
+            },
+            trousers: {
+                name: 'Trousers',
+                parts: ['waistbands', 'legs'],
+                defaultSelection: { waistband: 'Simple', legs: 'Straight' },
+                visibleMannequin: ['legs'],
+                patterns: {
+                    waistbands: { 'Simple': 'M80 170 L120 170 L120 180 L80 180 Z', 'High-Waist': 'M80 150 L120 150 L120 180 L80 180 Z', 'Paperbag': 'M80 165 C 75 150, 125 150, 120 165 L120 180 L80 180 Z' },
+                    legs: { 'Straight': 'M80 180 L80 380 L95 380 L95 180 Z M120 180 L120 380 L105 380 L105 180 Z', 'Flared': 'M80 180 L60 400 L95 400 L95 180 Z M120 180 L140 400 L105 400 L105 180 Z', 'Skinny': 'M80 180 L85 400 L95 400 L95 180 Z M120 180 L115 400 L105 400 L105 180 Z' }
+                }
+            }
+        };
+
+        const textures = {
+            'denim': { type: 'pattern', id: 'tex-denim', width: 20, height: 20, content: `<rect width="20" height="20" fill="#6082B6"/><path d="M0 10 L20 10 M10 0 L10 20" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>` },
+            'plaid': { type: 'pattern', id: 'tex-plaid', width: 20, height: 20, content: `<rect width="20" height="20" fill="#D22B2B"/><path d="M0 0 L20 20 M20 0 L0 20" stroke="#FFC72C" stroke-width="2"/>` },
+            'floral': { type: 'pattern', id: 'tex-floral', width: 30, height: 30, content: `<rect width="30" height="30" fill="#F4C2C2"/><circle cx="10" cy="10" r="3" fill="#fff"/><circle cx="20" cy="20" r="4" fill="#fff"/>` },
+            'solid': { type: 'color', value: '#fb7185' }
+        };
+
+        let currentGarment;
+        const colorPicker = document.getElementById('dressColorPicker');
+        const garmentComponents = document.getElementById('garment-components');
+
+        function selectGarment(garmentType) {
+            currentGarment = garmentType;
+            const data = garmentData[garmentType];
+
+            document.getElementById('selection-view').style.display = 'none';
+            document.getElementById('designer-view').style.display = 'block';
+            document.getElementById('designer-title').textContent = `${data.name} Designer`;
+
+            ['head', 'torso', 'legs'].forEach(part => {
+                const el = document.getElementById(`mannequin-${part}`);
+                el.style.opacity = data.visibleMannequin.includes(part) ? '1' : '0';
+            });
+
+            // --- FIX: Vertically center non-full-body garments ---
+            const garmentGroup = document.getElementById('garment-components');
+            const legsGroup = document.getElementById('mannequin-legs');
+            if (garmentType === 'skirt' || garmentType === 'trousers') {
+                const yOffset = -150;
+                garmentGroup.setAttribute('transform', `translate(0, ${yOffset})`);
+                legsGroup.setAttribute('transform', `translate(0, ${yOffset})`);
+            } else { // Dress or Frock
+                garmentGroup.removeAttribute('transform');
+                legsGroup.removeAttribute('transform');
+            }
+            // --- END FIX ---
+
+            populateOptions(garmentType);
+            resetToDefaults();
+        }
+
+        function populateOptions(garmentType) {
+            const tabsContainer = document.getElementById('options-tabs');
+            const contentContainer = document.getElementById('options-content');
+            tabsContainer.innerHTML = '';
+            contentContainer.innerHTML = '';
+            
+            const data = garmentData[garmentType];
+            const allParts = [...data.parts, 'textures'];
+
+            allParts.forEach((partKey, index) => {
+                const isPart = partKey !== 'textures';
+                const name = partKey.charAt(0).toUpperCase() + partKey.slice(1);
+                
+                const tabButton = document.createElement('button');
+                tabButton.className = `tab-button whitespace-nowrap py-3 px-1 border-b-2 font-semibold text-sm ${index === 0 ? 'text-purple-600 border-purple-500' : 'text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300'}`;
+                tabButton.textContent = name;
+                tabButton.dataset.tab = partKey;
+                tabsContainer.appendChild(tabButton);
+
+                const contentDiv = document.createElement('div');
+                contentDiv.id = `${partKey}-content`;
+                contentDiv.className = 'grid grid-cols-2 gap-4';
+                if (index !== 0) contentDiv.style.display = 'none';
+                contentContainer.appendChild(contentDiv);
+
+                if (isPart) {
+                    Object.entries(data.patterns[partKey]).forEach(([patternName, svgPath]) => {
+                        createPatternOption(partKey, patternName, svgPath, contentDiv);
+                    });
+                } else {
+                    Object.entries(textures).forEach(([textureName, textureData]) => {
+                        createTextureOption(textureName, textureData, contentDiv);
+                    });
+                }
+            });
+            
+            addTabEventListeners();
+        }
+        
+        function createPatternOption(part, name, svgPath, container) {
+            const option = document.createElement('div');
+            option.className = 'pattern-option bg-slate-100 rounded-lg p-2 aspect-square flex flex-col items-center justify-center hover:bg-purple-100';
+            option.dataset.part = part;
+            option.dataset.name = name;
+            option.innerHTML = `<svg viewBox="50 70 100 100" class="w-16 h-16"><path d="${svgPath}" fill="none" stroke="#4a5568" stroke-width="2"></path></svg><span class="text-xs font-semibold mt-2 text-slate-600">${name}</span>`;
+            container.appendChild(option);
+
+            option.addEventListener('click', () => {
+                updateGarmentPart(part.slice(0, -1), name);
+                container.querySelectorAll('.pattern-option').forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+            });
+        }
+        
+        function createTextureOption(name, data, container) {
+            const option = document.createElement('div');
+            option.className = 'texture-option bg-slate-100 rounded-lg p-2 aspect-square flex flex-col items-center justify-center hover:bg-purple-100';
+            option.dataset.name = name;
+            let preview = data.type === 'color'
+                ? `<div class="w-16 h-16 rounded-md" style="background-color: ${data.value};"></div>`
+                : `<svg class="w-16 h-16"><rect width="100%" height="100%" fill="url(#${data.id})"/></svg>`;
+            option.innerHTML = `${preview}<span class="text-xs font-semibold mt-2 text-slate-600">${name}</span>`;
+            container.appendChild(option);
+
+            option.addEventListener('click', () => {
+                updateTexture(name);
+                container.querySelectorAll('.texture-option').forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+            });
+        }
+
+        function updateGarmentPart(part, name) {
+            const partKey = part + 's';
+            const element = document.getElementById(`garment-${part}`);
+            if (element && garmentData[currentGarment].patterns[partKey]?.[name]) {
+                element.setAttribute('d', garmentData[currentGarment].patterns[partKey][name]);
+            }
+        }
+
+        function updateTexture(name) {
+            const data = textures[name];
+            garmentComponents.setAttribute('fill', data.type === 'color' ? colorPicker.value : `url(#${data.id})`);
+        }
+        
+        function addTabEventListeners() {
+            const tabs = document.querySelectorAll('.tab-button');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(item => item.classList.remove('text-purple-600', 'border-purple-500'));
+                    tab.classList.add('text-purple-600', 'border-purple-500');
+                    document.querySelectorAll('#options-content > div').forEach(content => content.style.display = 'none');
+                    document.getElementById(`${tab.dataset.tab}-content`).style.display = 'grid';
+                });
+            });
+        }
+
+        function resetToDefaults() {
+            if (!currentGarment) return;
+            document.querySelectorAll('.dress-part').forEach(p => p.setAttribute('d', ''));
+            
+            const data = garmentData[currentGarment];
+            Object.entries(data.defaultSelection).forEach(([part, name]) => {
+                updateGarmentPart(part, name);
+                const container = document.getElementById(`${part}s-content`);
+                if(container){
+                    container.querySelectorAll('.pattern-option').forEach(opt => opt.classList.remove('selected'));
+                    const option = container.querySelector(`.pattern-option[data-name="${name}"]`);
+                    if(option) option.classList.add('selected');
+                }
+            });
+            colorPicker.value = textures.solid.value;
+            updateTexture('solid');
+            const texContainer = document.getElementById('textures-content');
+            if (texContainer) {
+                texContainer.querySelectorAll('.texture-option').forEach(opt => opt.classList.remove('selected'));
+                texContainer.querySelector('.texture-option[data-name="solid"]')?.classList.add('selected');
+            }
+        }
+
+        // --- Event Listeners ---
+        document.querySelectorAll('.garment-card').forEach(card => {
+            card.addEventListener('click', () => selectGarment(card.dataset.garment));
+        });
+        
+        document.getElementById('back-to-selection').addEventListener('click', () => {
+            document.getElementById('selection-view').style.display = 'flex';
+            document.getElementById('designer-view').style.display = 'none';
+            currentGarment = null;
+        });
+
+        colorPicker.addEventListener('input', (e) => {
+            textures.solid.value = e.target.value;
+            const selectedTexture = document.querySelector('.texture-option.selected')?.dataset.name;
+            if(selectedTexture === 'solid') {
+                updateTexture('solid');
+            }
+        });
+        
+        document.getElementById('reset-button').addEventListener('click', resetToDefaults);
+
+        const modal = document.getElementById('finalize-modal');
+        document.getElementById('finalize-button').addEventListener('click', () => {
+            const finalDesignContainer = document.getElementById('final-design-preview');
+            const canvasClone = document.getElementById('dress-canvas').cloneNode(true);
+            canvasClone.setAttribute('class', 'w-32 h-auto');
+            finalDesignContainer.innerHTML = '';
+            finalDesignContainer.appendChild(canvasClone);
+            modal.classList.add('active');
+            setTimeout(() => modal.querySelector('div').classList.remove('scale-95', 'opacity-0'), 10);
+        });
+
+        document.getElementById('close-modal-button').addEventListener('click', () => {
+             modal.querySelector('div').classList.add('scale-95', 'opacity-0');
+             setTimeout(() => modal.classList.remove('active'), 300);
+        });
+
+        // --- INITIALIZATION ---
+        const defs = document.getElementById('texture-defs');
+        Object.values(textures).filter(t => t.type === 'pattern').forEach(tex => {
+            const pattern = document.createElementNS("http://www.w3.org/2000/svg", "pattern");
+            pattern.setAttribute('id', tex.id);
+            pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+            pattern.setAttribute('width', tex.width);
+            pattern.setAttribute('height', tex.height);
+            pattern.innerHTML = tex.content;
+            defs.appendChild(pattern);
+        });
+    });
+    </script>
+</body>
+</html>
+
